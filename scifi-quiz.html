@@ -1,0 +1,714 @@
+<!-- Retro BuzzFeed-style Sci-Fi Novel Recommendation Quiz -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Should You Read Next? — A Sci-Fi Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#ee2b2b;
+    --red-dark:#c41818;
+    --ink:#15141a;
+    --paper:#fdf6e9;
+    --paper-2:#fffdf8;
+    --yellow:#ffd23f;
+    --blue:#2b6fff;
+    --teal:#15b3a6;
+    --line:#15141a;
+    --shadow:6px 6px 0 var(--ink);
+    --shadow-sm:3px 3px 0 var(--ink);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Archivo',system-ui,sans-serif;
+    color:var(--ink);
+    background-color:var(--paper);
+    background-image:radial-gradient(var(--ink) 1.1px, transparent 1.2px);
+    background-size:16px 16px;
+    background-position:0 0;
+    line-height:1.4;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px 80px;}
+
+  /* top bar */
+  .topbar{
+    background:var(--red);
+    border-bottom:5px solid var(--ink);
+    color:#fff;
+    text-align:center;
+    padding:14px 12px;
+    position:sticky;top:0;z-index:50;
+  }
+  .topbar .brand{
+    font-family:'Archivo Black',sans-serif;
+    font-size:clamp(20px,5vw,30px);
+    letter-spacing:-1px;
+    text-shadow:3px 3px 0 var(--ink);
+  }
+  .topbar .brand b{
+    background:var(--yellow);color:var(--ink);
+    padding:0 8px;border-radius:6px;display:inline-block;
+    transform:rotate(-2deg);box-shadow:var(--shadow-sm);
+  }
+  .kicker{
+    font-family:'Space Mono',monospace;font-weight:700;
+    font-size:11px;letter-spacing:2px;text-transform:uppercase;
+    opacity:.95;margin-top:4px;
+  }
+
+  /* screens */
+  .screen{display:none;animation:fade .4s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* intro */
+  .hero{
+    background:var(--paper-2);
+    border:4px solid var(--ink);
+    box-shadow:var(--shadow);
+    border-radius:18px;
+    margin-top:34px;
+    padding:34px 26px 30px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero:before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(135deg, transparent 60%, rgba(43,111,255,.10) 60%),
+      radial-gradient(circle at 110% -20%, var(--yellow) 0 90px, transparent 92px);
+    pointer-events:none;
+  }
+  .badge{
+    display:inline-block;font-family:'Space Mono',monospace;font-weight:700;
+    background:var(--blue);color:#fff;font-size:11px;letter-spacing:1.5px;
+    text-transform:uppercase;padding:6px 12px;border:3px solid var(--ink);
+    border-radius:999px;box-shadow:var(--shadow-sm);transform:rotate(-1.5deg);
+  }
+  h1{
+    font-family:'Archivo Black',sans-serif;
+    font-size:clamp(30px,7.5vw,52px);
+    line-height:.98;letter-spacing:-1.5px;margin:18px 0 12px;position:relative;
+  }
+  h1 em{font-style:normal;color:var(--red);}
+  .lede{font-size:17px;font-weight:600;max-width:48ch;position:relative;}
+  .meta-row{
+    display:flex;gap:18px;flex-wrap:wrap;margin:22px 0 8px;
+    font-family:'Space Mono',monospace;font-weight:700;font-size:12px;
+    text-transform:uppercase;letter-spacing:1px;position:relative;
+  }
+  .meta-row span{display:flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);border:2px solid var(--ink);}
+
+  .btn{
+    font-family:'Archivo Black',sans-serif;
+    font-size:19px;letter-spacing:.3px;
+    background:var(--red);color:#fff;
+    border:4px solid var(--ink);border-radius:14px;
+    padding:15px 28px;cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:transform .08s ease, box-shadow .08s ease, background .15s;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .btn:hover{background:var(--red-dark);}
+  .btn:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--ink);}
+  .btn.go{margin-top:26px;position:relative;}
+  .btn:disabled{background:#bbb;color:#fff;border-color:#777;box-shadow:3px 3px 0 #777;cursor:not-allowed;transform:none;}
+  .btn.alt{background:var(--paper-2);color:var(--ink);}
+  .btn.alt:hover{background:var(--yellow);}
+
+  /* quiz */
+  .quiz-head{margin:28px 0 6px;}
+  .quiz-head h2{
+    font-family:'Archivo Black',sans-serif;font-size:clamp(24px,6vw,38px);
+    letter-spacing:-1px;line-height:1;margin:0 0 8px;
+  }
+  .quiz-head p{font-weight:600;margin:0;font-size:15px;}
+  .progress-bar{
+    height:16px;background:var(--paper-2);border:3px solid var(--ink);
+    border-radius:999px;overflow:hidden;margin:14px 0 4px;box-shadow:var(--shadow-sm);
+  }
+  .progress-fill{height:100%;width:0;background:var(--teal);transition:width .35s cubic-bezier(.3,1.4,.5,1);}
+  .progress-label{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;}
+
+  .card{
+    background:var(--paper-2);border:4px solid var(--ink);border-radius:16px;
+    box-shadow:var(--shadow);margin:16px 0;padding:14px;
+    display:flex;gap:14px;align-items:center;position:relative;
+    transition:transform .12s ease, opacity .2s;
+  }
+  .card.rated{transform:rotate(-.4deg);}
+  .card.skipped{opacity:.5;}
+  .cover{
+    width:78px;height:108px;flex:0 0 auto;border:3px solid var(--ink);border-radius:8px;
+    box-shadow:var(--shadow-sm);position:relative;overflow:hidden;display:flex;flex-direction:column;
+    justify-content:flex-end;padding:7px;
+  }
+  .cover .ct{font-family:'Archivo Black',sans-serif;color:#fff;font-size:9.5px;line-height:1.02;letter-spacing:-.2px;text-shadow:1px 1px 0 rgba(0,0,0,.45);}
+  .cover:before{content:"";position:absolute;top:6px;left:6px;right:6px;height:3px;background:rgba(255,255,255,.55);border-radius:2px;}
+  .info{flex:1;min-width:0;}
+  .info .title{font-family:'Archivo Black',sans-serif;font-size:16px;line-height:1.04;letter-spacing:-.4px;}
+  .info .author{font-weight:700;font-size:13px;color:#555;margin-top:2px;}
+  .info .blurb{font-size:12.5px;font-weight:500;color:#444;margin-top:5px;}
+
+  .rate{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap;}
+  .stars{display:flex;gap:2px;font-size:24px;line-height:1;cursor:pointer;}
+  .stars .st{color:#d9cdb6;transition:transform .1s;user-select:none;}
+  .stars .st.on{color:var(--yellow);text-shadow:1px 1px 0 var(--ink);}
+  .stars .st:hover{transform:scale(1.25) rotate(-6deg);}
+  .skipbtn{
+    font-family:'Space Mono',monospace;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;
+    border:2.5px solid var(--ink);background:var(--paper);border-radius:999px;padding:5px 10px;cursor:pointer;
+    transition:background .15s;
+  }
+  .skipbtn:hover{background:var(--ink);color:#fff;}
+  .skipbtn.active{background:var(--ink);color:#fff;}
+
+  .sticky-cta{position:sticky;bottom:14px;text-align:center;margin-top:24px;z-index:30;}
+  .sticky-cta .hint{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;background:var(--yellow);display:inline-block;padding:4px 10px;border:2.5px solid var(--ink);border-radius:8px;margin-bottom:10px;box-shadow:var(--shadow-sm);}
+
+  /* results */
+  .archetype{
+    text-align:center;background:var(--ink);color:var(--paper);
+    border:4px solid var(--ink);border-radius:20px;box-shadow:var(--shadow);
+    padding:30px 22px;margin-top:30px;position:relative;overflow:hidden;
+  }
+  .archetype:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% -30%, rgba(255,210,63,.22), transparent 60%);}
+  .archetype .pre{font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);position:relative;}
+  .archetype .name{font-family:'Archivo Black',sans-serif;font-size:clamp(28px,7vw,46px);line-height:1;letter-spacing:-1px;margin:10px 0 12px;position:relative;}
+  .archetype .name span{color:var(--red);}
+  .archetype .desc{font-weight:600;font-size:15px;max-width:46ch;margin:0 auto;position:relative;}
+
+  .rec-head{font-family:'Archivo Black',sans-serif;font-size:24px;letter-spacing:-.6px;margin:34px 0 4px;text-align:center;}
+  .rec-sub{text-align:center;font-weight:600;font-size:14px;margin:0 0 8px;color:#444;}
+
+  .rec{
+    background:var(--paper-2);border:4px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);
+    margin:16px 0;padding:16px;display:flex;gap:16px;position:relative;
+  }
+  .rec .rank{
+    position:absolute;top:-14px;left:-14px;width:40px;height:40px;border-radius:50%;
+    background:var(--red);color:#fff;border:3px solid var(--ink);box-shadow:var(--shadow-sm);
+    display:flex;align-items:center;justify-content:center;font-family:'Archivo Black',sans-serif;font-size:18px;z-index:2;
+  }
+  .rec .cover{width:92px;height:128px;}
+  .rec .cover .ct{font-size:11px;}
+  .rec .rinfo{flex:1;min-width:0;}
+  .rec .rinfo .title{font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1.02;letter-spacing:-.4px;}
+  .rec .rinfo .author{font-weight:700;font-size:13px;color:#555;margin:3px 0 8px;}
+  .rec .rinfo .blurb{font-size:13px;font-weight:500;color:#333;}
+  .why{margin-top:10px;background:var(--yellow);border:2.5px solid var(--ink);border-radius:10px;padding:8px 11px;font-weight:700;font-size:12.5px;}
+  .why b{color:var(--red-dark);}
+
+  .footer-cta{text-align:center;margin-top:34px;}
+  .share-note{font-family:'Space Mono',monospace;font-weight:700;font-size:11px;color:#666;margin-top:14px;letter-spacing:.5px;}
+
+  /* confetti */
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:999;}
+
+  @media(max-width:520px){
+    .card{flex-direction:row;align-items:flex-start;}
+    .info .blurb{display:none;}
+  }
+</style>
+
+<div class="topbar">
+  <div class="brand">SCI-FI <b>SORTING MACHINE</b></div>
+  <div class="kicker">★ 100 novels · 1 algorithm · your next obsession ★</div>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen active" id="intro">
+    <div class="hero">
+      <span class="badge">⚡ Quiz · 2 min</span>
+      <h1>What Should You<br>Read <em>Next?</em></h1>
+      <p class="lede">Rate a handful of sci-fi classics and instant-hits. Our deeply scientific™ algorithm reads your taste DNA and prescribes <b>three</b> books to read next — pulled from a 100-novel library spanning cyberpunk, space opera, climate dread, and translated weird-lit.</p>
+      <div class="meta-row">
+        <span><i class="dot"></i> Rate 14 books</span>
+        <span><i class="dot"></i> Get 3 recs</span>
+        <span><i class="dot"></i> No wrong answers</span>
+      </div>
+      <button class="btn go" id="startBtn">START THE QUIZ →</button>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="screen" id="quiz">
+    <div class="quiz-head">
+      <h2>How do you feel about these?</h2>
+      <p>Tap stars to rate. Be honest — 1 star is just as useful as 5. Hit “Haven’t read it” if it’s new to you.</p>
+      <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+      <div class="progress-label" id="plabel">0 rated · rate at least 3</div>
+    </div>
+    <div id="cards"></div>
+    <div class="sticky-cta">
+      <div class="hint" id="hint">Rate 3 books to unlock your results</div><br>
+      <button class="btn go" id="resultBtn" disabled>READ MY MIND 🔮</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen" id="results">
+    <div class="archetype" id="archetype"></div>
+    <div class="rec-head">📚 Read These Three Next</div>
+    <p class="rec-sub">Hand-picked from the 86 books you <em>didn’t</em> just rate.</p>
+    <div id="recs"></div>
+    <div class="footer-cta">
+      <button class="btn alt" id="retryBtn">↺ Take it again</button>
+      <div class="share-note">results powered by vibes + cosine similarity</div>
+    </div>
+  </section>
+
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+// ---------- Library: all 100 novels with taste tags ----------
+const SECTIONS = {
+  I:'Foundations', II:'Feminist & Social', III:'Cyberpunk & AI', IV:'Space Opera',
+  V:'First Contact', VI:'Dystopia & Climate', VII:'Time & Mind', VIII:'Afrofuturism',
+  IX:'Translated', X:'Contemporary'
+};
+// gradient palette per section
+const GRAD = {
+  I:['#3a2d6b','#7b4bd6'], II:['#a8175e','#ff6fae'], III:['#06303a','#15b3a6'],
+  IV:['#0a1a4f','#2b6fff'], V:['#1a4d2e','#3fbf6b'], VI:['#5a1d10','#ee5a2b'],
+  VII:['#2b1146','#9a4bff'], VIII:['#5a3a05','#ffb22b'], IX:['#3a0d2e','#d23ca0'],
+  X:['#0d3f4f','#1fb6c9']
+};
+const B=(n,t,a,y,s,g)=>({n,t,a,y,s,g});
+const LIB=[
+  B(1,'Frankenstein','Mary Shelley',1818,'I',['classic','philosophical','dark','identity']),
+  B(2,'The Time Machine','H.G. Wells',1895,'I',['classic','time','philosophical']),
+  B(3,'We','Yevgeny Zamyatin',1924,'I',['classic','dystopia','translated','philosophical']),
+  B(4,'Brave New World','Aldous Huxley',1932,'I',['classic','dystopia','philosophical']),
+  B(5,'Nineteen Eighty-Four','George Orwell',1949,'I',['classic','dystopia','dark','intense']),
+  B(6,'Foundation','Isaac Asimov',1951,'I',['classic','galactic','spaceopera','hardsf']),
+  B(7,'Fahrenheit 451','Ray Bradbury',1953,'I',['classic','dystopia','literary']),
+  B(8,'The Stars My Destination','Alfred Bester',1956,'I',['classic','cyberpunk','action','spaceopera']),
+  B(9,'A Canticle for Leibowitz','Walter M. Miller Jr.',1959,'I',['classic','apocalypse','philosophical','religion']),
+  B(10,'Stranger in a Strange Land','Robert A. Heinlein',1961,'I',['classic','philosophical','aliens']),
+  B(11,'Dune','Frank Herbert',1965,'I',['classic','spaceopera','ecology','galactic','war','religion']),
+  B(12,'Do Androids Dream of Electric Sheep?','Philip K. Dick',1968,'I',['classic','ai','robots','philosophical','dystopia']),
+  B(13,'2001: A Space Odyssey','Arthur C. Clarke',1968,'I',['classic','ai','firstcontact','philosophical','hardsf']),
+  B(14,'Slaughterhouse-Five','Kurt Vonnegut',1969,'I',['classic','time','war','literary','mindbending']),
+
+  B(15,'The Left Hand of Darkness','Ursula K. Le Guin',1969,'II',['feminist','gender','literary','firstcontact']),
+  B(16,'The Dispossessed','Ursula K. Le Guin',1974,'II',['feminist','philosophical','galactic','literary']),
+  B(17,'Babel-17','Samuel R. Delany',1966,'II',['language','spaceopera','queer','experimental']),
+  B(18,'Dhalgren','Samuel R. Delany',1975,'II',['experimental','queer','literary','intense']),
+  B(19,'The Female Man','Joanna Russ',1975,'II',['feminist','gender','experimental','intense']),
+  B(20,'Woman on the Edge of Time','Marge Piercy',1976,'II',['feminist','time','dystopia','mindbending']),
+  B(21,'Kindred','Octavia E. Butler',1979,'II',['time','dark','afrofuturism','identity','literary']),
+  B(22,"A Wrinkle in Time","Madeleine L'Engle",1962,'II',['ya','classic','warm','time']),
+  B(23,'Dreamsnake','Vonda N. McIntyre',1978,'II',['feminist','apocalypse','warm']),
+  B(24,'Ammonite','Nicola Griffith',1992,'II',['feminist','gender','queer','firstcontact']),
+  B(25,"The Handmaid's Tale",'Margaret Atwood',1985,'II',['dystopia','feminist','literary','dark']),
+  B(26,'Grass','Sheri S. Tepper',1989,'II',['feminist','aliens','ecology','firstcontact']),
+
+  B(27,'Neuromancer','William Gibson',1984,'III',['cyberpunk','ai','action']),
+  B(28,'Snow Crash','Neal Stephenson',1992,'III',['cyberpunk','ai','action']),
+  B(29,'Synners','Pat Cadigan',1991,'III',['cyberpunk','ai','intense']),
+  B(30,'Blood Music','Greg Bear',1985,'III',['ai','apocalypse','hardsf','dark']),
+  B(31,'All Systems Red (Murderbot)','Martha Wells',2017,'III',['ai','robots','action','warm','found-family']),
+  B(32,'Autonomous','Annalee Newitz',2017,'III',['ai','robots','queer','climate']),
+  B(33,'The Windup Girl','Paolo Bacigalupi',2009,'III',['climate','cyberpunk','dystopia','ecology']),
+  B(34,'Zero Sum Game','S.L. Huang',2014,'III',['action','mindbending','identity']),
+  B(35,'Klara and the Sun','Kazuo Ishiguro',2021,'III',['ai','robots','literary','philosophical','warm']),
+  B(36,'The Lives of Tao','Wesley Chu',2013,'III',['aliens','action','identity']),
+
+  B(37,'Ringworld','Larry Niven',1970,'IV',['spaceopera','galactic','hardsf','firstcontact']),
+  B(38,'The Forever War','Joe Haldeman',1974,'IV',['spaceopera','war','time','intense']),
+  B(39,'Hyperion','Dan Simmons',1989,'IV',['spaceopera','galactic','literary','dark']),
+  B(40,'The Player of Games','Iain M. Banks',1988,'IV',['spaceopera','galactic','philosophical']),
+  B(41,'A Fire Upon the Deep','Vernor Vinge',1992,'IV',['spaceopera','galactic','ai','aliens','hardsf']),
+  B(42,"Ender's Game",'Orson Scott Card',1985,'IV',['spaceopera','war','ya','action']),
+  B(43,'Leviathan Wakes (The Expanse)','James S.A. Corey',2011,'IV',['spaceopera','action','war']),
+  B(44,'Ancillary Justice','Ann Leckie',2013,'IV',['spaceopera','ai','identity','galactic']),
+  B(45,'Ninefox Gambit','Yoon Ha Lee',2016,'IV',['spaceopera','war','queer','experimental']),
+  B(46,'A Memory Called Empire','Arkady Martine',2019,'IV',['spaceopera','galactic','identity','queer']),
+  B(47,'The Long Way to a Small, Angry Planet','Becky Chambers',2014,'IV',['spaceopera','warm','queer','found-family','hopeful']),
+  B(48,'Downbelow Station','C.J. Cherryh',1981,'IV',['spaceopera','war','galactic']),
+  B(49,'The Stars Are Legion','Kameron Hurley',2017,'IV',['spaceopera','feminist','queer','dark','intense']),
+  B(50,'Some Desperate Glory','Emily Tesh',2023,'IV',['spaceopera','queer','war','identity']),
+
+  B(51,'Rendezvous with Rama','Arthur C. Clarke',1973,'V',['firstcontact','aliens','hardsf','classic']),
+  B(52,'Contact','Carl Sagan',1985,'V',['firstcontact','aliens','hardsf','philosophical']),
+  B(53,'Stories of Your Life and Others','Ted Chiang',2002,'V',['firstcontact','language','philosophical','literary']),
+  B(54,'Blindsight','Peter Watts',2006,'V',['firstcontact','aliens','philosophical','dark','hardsf']),
+  B(55,'The Sparrow','Mary Doria Russell',1996,'V',['firstcontact','aliens','religion','literary','dark']),
+  B(56,'Semiosis','Sue Burke',2018,'V',['firstcontact','ecology','aliens','hopeful']),
+  B(57,'The Mountain in the Sea','Ray Nayler',2022,'V',['firstcontact','ai','ecology','philosophical']),
+  B(58,'Lagoon','Nnedi Okorafor',2014,'V',['firstcontact','aliens','afrofuturism']),
+
+  B(59,'Oryx and Crake','Margaret Atwood',2003,'VI',['climate','apocalypse','dystopia','literary','dark']),
+  B(60,'Parable of the Sower','Octavia E. Butler',1993,'VI',['climate','apocalypse','afrofuturism','dark','religion']),
+  B(61,'The Fifth Season','N.K. Jemisin',2015,'VI',['apocalypse','dystopia','dark','intense','afrofuturism']),
+  B(62,'Station Eleven','Emily St. John Mandel',2014,'VI',['apocalypse','literary','warm','hopeful']),
+  B(63,'The Road','Cormac McCarthy',2006,'VI',['apocalypse','dark','literary','intense']),
+  B(64,'The Hunger Games','Suzanne Collins',2008,'VI',['dystopia','ya','action']),
+  B(65,'Moon of the Crusted Snow','Waubgeshig Rice',2018,'VI',['apocalypse','indigenous','dark']),
+  B(66,'The Power','Naomi Alderman',2016,'VI',['dystopia','feminist','gender','dark']),
+  B(67,'The Ministry for the Future','Kim Stanley Robinson',2020,'VI',['climate','hopeful','philosophical']),
+  B(68,'The Marrow Thieves','Cherie Dimaline',2017,'VI',['dystopia','ya','indigenous','dark']),
+  B(69,'The Memory Police','Yoko Ogawa',1994,'VI',['dystopia','literary','translated','mindbending','philosophical']),
+  B(70,'American War','Omar El Akkad',2017,'VI',['dystopia','war','dark','climate']),
+
+  B(71,'The Man in the High Castle','Philip K. Dick',1962,'VII',['mindbending','reality','dystopia','classic']),
+  B(72,'Doomsday Book','Connie Willis',1992,'VII',['time','literary','dark','intense']),
+  B(73,'The First Fifteen Lives of Harry August','Claire North',2014,'VII',['time','mindbending','literary']),
+  B(74,'Recursion','Blake Crouch',2019,'VII',['time','mindbending','action','reality']),
+  B(75,'Sea of Tranquility','Emily St. John Mandel',2022,'VII',['time','mindbending','literary','warm']),
+  B(76,'Exhalation','Ted Chiang',2019,'VII',['philosophical','time','ai','literary']),
+  B(77,'The City & the City','China Miéville',2009,'VII',['mindbending','reality','literary','experimental']),
+  B(78,'Version Control','Dexter Palmer',2016,'VII',['time','mindbending','literary','philosophical']),
+
+  B(79,'Everfair','Nisi Shawl',2016,'VIII',['afrofuturism','experimental','war','colonialism']),
+  B(80,'Binti','Nnedi Okorafor',2015,'VIII',['afrofuturism','ya','warm','identity']),
+  B(81,'An Unkindness of Ghosts','Rivers Solomon',2017,'VIII',['afrofuturism','spaceopera','queer','dark']),
+  B(82,'Rosewater','Tade Thompson',2016,'VIII',['afrofuturism','firstcontact','aliens','identity']),
+  B(83,'Riot Baby','Tochi Onyebuchi',2020,'VIII',['afrofuturism','intense','dark','identity']),
+  B(84,'Escaping Exodus','Nicky Drayden',2019,'VIII',['afrofuturism','spaceopera','queer','ecology']),
+  B(85,'Brown Girl in the Ring','Nalo Hopkinson',1998,'VIII',['afrofuturism','apocalypse','identity']),
+  B(86,'The Space Between Worlds','Micaiah Johnson',2020,'VIII',['afrofuturism','mindbending','reality','queer','identity']),
+
+  B(87,'Solaris','Stanisław Lem',1961,'IX',['translated','firstcontact','aliens','philosophical','literary']),
+  B(88,'Roadside Picnic','Arkady & Boris Strugatsky',1972,'IX',['translated','firstcontact','aliens','dark']),
+  B(89,'The Three-Body Problem','Liu Cixin',2008,'IX',['translated','firstcontact','aliens','hardsf']),
+  B(90,'War with the Newts','Karel Čapek',1936,'IX',['translated','classic','satire','apocalypse']),
+  B(91,'Vagabonds','Hao Jingfang',2016,'IX',['translated','philosophical','literary']),
+  B(92,'Waste Tide','Chen Qiufan',2013,'IX',['translated','cyberpunk','climate','dystopia']),
+  B(93,'Frankenstein in Baghdad','Ahmed Saadawi',2013,'IX',['translated','war','dark','literary']),
+  B(94,'Tender Is the Flesh','Agustina Bazterrica',2017,'IX',['translated','dystopia','dark','intense','literary']),
+
+  B(95,'The Calculating Stars','Mary Robinette Kowal',2018,'X',['feminist','hardsf','hopeful','action']),
+  B(96,'The Saint of Bright Doors','Vajra Chandrasekera',2023,'X',['experimental','literary','mindbending']),
+  B(97,'The City Inside','Samit Basu',2022,'X',['dystopia','cyberpunk','literary']),
+  B(98,'The Martian','Andy Weir',2011,'X',['hardsf','action','warm','hopeful']),
+  B(99,'The Tea Master and the Detective','Aliette de Bodard',2018,'X',['ai','spaceopera','warm','identity']),
+  B(100,'Light From Uncommon Stars','Ryka Aoki',2021,'X',['warm','queer','aliens','identity','hopeful'])
+];
+
+const byNum = Object.fromEntries(LIB.map(b=>[b.n,b]));
+
+// short blurbs for the quiz subset & rec display
+const NOTE = {
+  11:'Ecology, religion & empire on a desert world.',
+  27:'The novel that invented cyberpunk.',
+  15:'A landmark exploration of gender.',
+  98:'Hard-SF survival on Mars; a global bestseller.',
+  89:'The first Asian novel to win the Hugo for Best Novel.',
+  61:'Geologic apocalypse; first of three straight Hugo wins.',
+  47:'Warm, queer found-family space opera.',
+  35:'An artificial friend, by a Nobel laureate.',
+  25:"Theocratic control of women's bodies.",
+  44:'A ship\u2019s AI in a single body; Hugo + Nebula + Clarke.',
+  80:'A Himba girl carries her culture to a galactic university.',
+  74:'A \u201cmemory\u201d plague unravels reality.',
+  60:'A prophetic climate-collapse survival story.',
+  31:'A self-aware security android; a runaway hit.',
+  // a few rec-pool blurbs
+  16:'Twin worlds of anarchism and capitalism.',
+  53:'The collection behind the film \u201cArrival.\u201d',
+  39:'A Canterbury-Tales pilgrimage to far-future horror.',
+  46:'An ambassador navigating a seductive empire.',
+  62:'Art and memory after a pandemic.',
+  75:'Time travel threading centuries and a lunar colony.',
+  82:'An alien biodome transforms Nigeria.',
+  100:'Violins, aliens, and a deal with the devil.',
+  54:'Consciousness as an evolutionary liability.',
+  76:'Philosophy-rich stories on time and free will.',
+  87:'A sentient ocean and the limits of understanding.',
+  33:'Biopunk Thailand in a calorie economy.',
+  45:'Calendrical warfare and brutal tactics.',
+  12:'What separates the human from the machine?',
+  86:'Multiverse travel, class, and survival.',
+  21:'Time travel into the brutality of American slavery.',
+  67:'A near-future blueprint for surviving climate change.',
+  95:'An alternate 1950s space race led by women.',
+  99:'A Holmesian mystery with a sentient ship.',
+  77:'Two cities occupying the same space; a metaphysical noir.',
+  73:'A man who relives his life over and over.',
+  57:'Octopus consciousness and the nature of mind.'
+};
+
+// human-readable labels for "why"
+const TAGLABEL = {
+  cyberpunk:'neon cyberpunk', ai:'machine minds', robots:'robots & androids',
+  spaceopera:'sweeping space opera', galactic:'galactic empires', hardsf:'hard science',
+  firstcontact:'first contact', aliens:'truly alien minds', dystopia:'dystopian dread',
+  climate:'climate futures', apocalypse:'end-of-the-world survival', time:'time-bending plots',
+  mindbending:'reality-warping puzzles', reality:'fractured reality', feminist:'feminist worlds',
+  gender:'gender & identity', afrofuturism:'Afrofuturism', translated:'translated weird-lit',
+  literary:'literary prose', philosophical:'big ideas', warm:'warm, cozy vibes',
+  hopeful:'hopepunk optimism', 'found-family':'found-family feels', queer:'queer stories',
+  experimental:'experimental form', war:'war & its costs', action:'pure momentum',
+  dark:'unflinching darkness', intense:'high intensity', language:'language as theme',
+  ecology:'ecology & biology', identity:'identity & selfhood', ya:'YA adventure',
+  classic:'genre classics', indigenous:'Indigenous voices', colonialism:'colonial reckonings',
+  satire:'sharp satire', religion:'faith & ritual'
+};
+
+// archetypes: theme group -> {name, desc}
+const ARCHETYPES = [
+  {key:'cyberpunk', tags:['cyberpunk','ai','robots'], name:'The Neon <span>Prophet</span>', desc:'You like your futures slick, wired, and morally gray. Give you a jacked-in mind and a corrupt megacorp and you\u2019re home.'},
+  {key:'space', tags:['spaceopera','galactic','hardsf'], name:'The Starbound <span>Voyager</span>', desc:'Scale is your love language. The bigger the ship, the empire, or the impossible object, the harder you fall.'},
+  {key:'contact', tags:['firstcontact','aliens','language'], name:'The Cosmic <span>Diplomat</span>', desc:'You\u2019re fascinated by the truly other \u2014 minds we may never decode. You read to feel the edge of human understanding.'},
+  {key:'feminist', tags:['feminist','gender','queer'], name:'The World-<span>Reweaver</span>', desc:'You want fiction that rebuilds the rules \u2014 of gender, power, and who gets to be the hero. Status quo? Never met her.'},
+  {key:'dystopia', tags:['dystopia','apocalypse','climate'], name:'The Ash & <span>Ember</span> Survivor', desc:'Collapse doesn\u2019t scare you \u2014 it sharpens you. You crave stories about what people become when the world ends.'},
+  {key:'mind', tags:['time','mindbending','reality'], name:'The Reality <span>Bender</span>', desc:'Linear time is for cowards. You want loops, paradoxes, and the floor pulled out from under you on page 200.'},
+  {key:'afro', tags:['afrofuturism','identity','indigenous'], name:'The Future-<span>Ancestor</span>', desc:'You read for futures that remember where they came from \u2014 rooted, defiant, and gorgeously specific.'},
+  {key:'cozy', tags:['warm','hopeful','found-family'], name:'The Hopepunk <span>Heart</span>', desc:'You believe kindness is a radical act. Give you a ragtag crew that becomes a family and you\u2019re crying happy tears.'},
+  {key:'literary', tags:['literary','philosophical'], name:'The Quiet <span>Philosopher</span>', desc:'You\u2019re here for the sentences and the questions. Plot is nice; a beautiful idea that haunts you is better.'},
+  {key:'border', tags:['translated','experimental','satire'], name:'The Border-<span>Crosser</span>', desc:'Anglophone sci-fi is just one room in a very large house. You want the strange, the global, the un-pin-down-able.'}
+];
+
+// ---------- state ----------
+const QUIZ_NS = [11,27,15,98,89,61,47,35,25,44,80,74,60,31];
+const ratings = {};   // n -> 1..5
+const skipped = {};   // n -> true
+
+// ---------- helpers ----------
+function coverHTML(b, big){
+  const [c1,c2]=GRAD[b.s];
+  const style=`background:linear-gradient(150deg,${c1},${c2});`;
+  return `<div class="cover" style="${style}"><div class="ct">${b.t}</div></div>`;
+}
+
+// ---------- build quiz ----------
+function buildQuiz(){
+  const wrap=document.getElementById('cards');
+  wrap.innerHTML='';
+  QUIZ_NS.forEach(n=>{
+    const b=byNum[n];
+    const card=document.createElement('div');
+    card.className='card';
+    card.id='card-'+n;
+    card.innerHTML=`
+      ${coverHTML(b)}
+      <div class="info">
+        <div class="title">${b.t}</div>
+        <div class="author">${b.a} · ${b.y}</div>
+        <div class="blurb">${NOTE[n]||''}</div>
+        <div class="rate">
+          <div class="stars" data-n="${n}">
+            ${[1,2,3,4,5].map(i=>`<span class="st" data-v="${i}">★</span>`).join('')}
+          </div>
+          <button class="skipbtn" data-n="${n}">Haven\u2019t read it</button>
+        </div>
+      </div>`;
+    wrap.appendChild(card);
+  });
+
+  // star interactions
+  wrap.querySelectorAll('.stars').forEach(grp=>{
+    const n=+grp.dataset.n;
+    const stars=[...grp.querySelectorAll('.st')];
+    stars.forEach(st=>{
+      st.addEventListener('mouseenter',()=>paint(stars,+st.dataset.v));
+      st.addEventListener('click',()=>{
+        ratings[n]=+st.dataset.v;
+        delete skipped[n];
+        document.getElementById('card-'+n).classList.remove('skipped');
+        document.getElementById('card-'+n).classList.add('rated');
+        document.querySelector(`.skipbtn[data-n="${n}"]`).classList.remove('active');
+        paint(stars, ratings[n], true);
+        updateProgress();
+      });
+    });
+    grp.addEventListener('mouseleave',()=>paint(stars, ratings[n]||0, true));
+  });
+
+  // skip buttons
+  wrap.querySelectorAll('.skipbtn').forEach(btn=>{
+    const n=+btn.dataset.n;
+    btn.addEventListener('click',()=>{
+      if(skipped[n]){
+        delete skipped[n];
+        btn.classList.remove('active');
+        document.getElementById('card-'+n).classList.remove('skipped');
+      }else{
+        skipped[n]=true;
+        delete ratings[n];
+        btn.classList.add('active');
+        const card=document.getElementById('card-'+n);
+        card.classList.add('skipped');
+        card.classList.remove('rated');
+        paint([...card.querySelectorAll('.st')],0,true);
+      }
+      updateProgress();
+    });
+  });
+}
+function paint(stars,val,lock){
+  stars.forEach(s=> s.classList.toggle('on', +s.dataset.v<=val));
+}
+function updateProgress(){
+  const count=Object.keys(ratings).length;
+  const pct=Math.min(100, Math.round(count/QUIZ_NS.length*100));
+  document.getElementById('fill').style.width=pct+'%';
+  const lbl=document.getElementById('plabel');
+  const btn=document.getElementById('resultBtn');
+  const hint=document.getElementById('hint');
+  if(count<3){
+    lbl.textContent=`${count} rated · rate ${3-count} more`;
+    btn.disabled=true;
+    hint.style.display='inline-block';
+    hint.textContent=`Rate ${3-count} more to unlock your results`;
+  }else{
+    lbl.textContent=`${count} rated · you\u2019re good to go!`;
+    btn.disabled=false;
+    hint.style.display='none';
+  }
+}
+
+// ---------- recommendation engine ----------
+function computeResults(){
+  // build preference vector from rated books (weight = rating-3)
+  const pref={};
+  Object.entries(ratings).forEach(([n,r])=>{
+    const w=r-3; // -2..+2
+    if(w===0) return;
+    byNum[n].g.forEach(tag=> pref[tag]=(pref[tag]||0)+w );
+  });
+  // if everything was neutral, treat liked tags with small positive nudge
+  if(Object.keys(pref).length===0){
+    Object.keys(ratings).forEach(n=> byNum[n].g.forEach(t=> pref[t]=(pref[t]||0)+1));
+  }
+
+  // score candidate pool = all books NOT in the quiz set
+  const pool=LIB.filter(b=> !QUIZ_NS.includes(b.n));
+  const scored=pool.map(b=>{
+    let s=0;
+    b.g.forEach(t=> { if(pref[t]) s+=pref[t]; });
+    // tiny tie-break: prefer more on-target (overlap count), then recency
+    const overlap=b.g.filter(t=>pref[t]>0).length;
+    return {b, s, overlap};
+  });
+  scored.sort((x,y)=> (y.s-x.s) || (y.overlap-x.overlap) || (y.b.y-x.b.y));
+  const top=scored.slice(0,3);
+
+  // archetype: which group has the most positive pref weight
+  let best=null,bestScore=-1e9;
+  ARCHETYPES.forEach(a=>{
+    let sc=0; a.tags.forEach(t=> sc+= (pref[t]||0));
+    if(sc>bestScore){bestScore=sc;best=a;}
+  });
+  if(bestScore<=0) best=ARCHETYPES.find(a=>a.key==='space'); // gentle default
+
+  return {top, archetype:best, pref};
+}
+
+function whyLine(book, pref){
+  const liked=book.g
+    .filter(t=>pref[t]>0)
+    .sort((a,b)=>pref[b]-pref[a])
+    .slice(0,2)
+    .map(t=>TAGLABEL[t]||t);
+  if(liked.length===0) return `A bit of a curveball \u2014 but trust us, it\u2019s a banger.`;
+  if(liked.length===1) return `Because you lit up for <b>${liked[0]}</b>.`;
+  return `Because you\u2019re into <b>${liked[0]}</b> + <b>${liked[1]}</b>.`;
+}
+
+function showResults(){
+  const {top, archetype, pref}=computeResults();
+
+  // archetype banner
+  document.getElementById('archetype').innerHTML=`
+    <div class="pre">Your sci-fi soul is…</div>
+    <div class="name">${archetype.name}</div>
+    <div class="desc">${archetype.desc}</div>`;
+
+  // recs
+  const recWrap=document.getElementById('recs');
+  recWrap.innerHTML='';
+  top.forEach((item,i)=>{
+    const b=item.b;
+    const div=document.createElement('div');
+    div.className='rec';
+    div.style.animationDelay=(i*0.12)+'s';
+    div.innerHTML=`
+      <div class="rank">${i+1}</div>
+      ${coverHTML(b,true)}
+      <div class="rinfo">
+        <div class="title">${b.t}</div>
+        <div class="author">${b.a} · ${b.y} · ${SECTIONS[b.s]}</div>
+        <div class="blurb">${NOTE[b.n]||'A standout from the list.'}</div>
+        <div class="why">${whyLine(b,pref)}</div>
+      </div>`;
+    recWrap.appendChild(div);
+  });
+
+  switchScreen('results');
+  window.scrollTo({top:0,behavior:'smooth'});
+  burstConfetti();
+}
+
+// ---------- screen switching ----------
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ---------- confetti ----------
+function burstConfetti(){
+  const cv=document.getElementById('confetti');
+  const ctx=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight;
+  const colors=['#ee2b2b','#ffd23f','#2b6fff','#15b3a6','#15141a'];
+  const parts=[];
+  for(let i=0;i<140;i++){
+    parts.push({
+      x:innerWidth/2+(Math.random()-0.5)*200,
+      y:innerHeight*0.28,
+      vx:(Math.random()-0.5)*11,
+      vy:Math.random()*-13-4,
+      g:0.34+Math.random()*0.12,
+      s:6+Math.random()*7,
+      r:Math.random()*Math.PI,
+      vr:(Math.random()-0.5)*0.3,
+      c:colors[i%colors.length],
+      life:0
+    });
+  }
+  let frame=0;
+  function tick(){
+    frame++;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    let alive=false;
+    parts.forEach(p=>{
+      p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life++;
+      if(p.y<cv.height+30){alive=true;}
+      ctx.save();
+      ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.fillStyle=p.c;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+      ctx.restore();
+    });
+    if(alive && frame<200) requestAnimationFrame(tick);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  tick();
+}
+
+// ---------- wire up ----------
+document.getElementById('startBtn').addEventListener('click',()=>{
+  switchScreen('quiz'); window.scrollTo({top:0,behavior:'smooth'});
+});
+document.getElementById('resultBtn').addEventListener('click',showResults);
+document.getElementById('retryBtn').addEventListener('click',()=>{
+  for(const k in ratings) delete ratings[k];
+  for(const k in skipped) delete skipped[k];
+  buildQuiz(); updateProgress();
+  switchScreen('intro'); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+buildQuiz();
+updateProgress();
+</script>
